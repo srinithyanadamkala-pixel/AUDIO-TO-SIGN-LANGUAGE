@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login — Sign Language Translator</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        /* ── Login page overrides ── */
+        body {
+            justify-content: center;
+            align-items: center;
+        }
+
+        .login-card {
+            position: relative;
+            z-index: 1;
+            background: rgba(255, 255, 255, 0.07);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 20px;
+            padding: 48px 40px 40px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.35), 0 0 60px rgba(0, 207, 255, 0.08);
+            text-align: center;
+        }
+
+        /* Brand icon */
+        .login-brand-icon {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 18px;
+            fill: #00cfff;
+            stroke: #00cfff;
+            filter: drop-shadow(0 0 10px #00cfff) drop-shadow(0 0 24px #0080ff);
+            animation: micPulse 2s ease-in-out infinite;
+        }
+
+        .login-card h2 {
+            color: #ffffff;
+            font-size: 22px;
+            font-weight: 700;
+            margin: 0 0 4px;
+            letter-spacing: 0.5px;
+        }
+
+        .login-card p.subtitle {
+            color: #a0d4ff;
+            font-size: 13px;
+            margin: 0 0 32px;
+            letter-spacing: 0.5px;
+        }
+
+        /* Form fields */
+        .field-group {
+            text-align: left;
+            margin-bottom: 18px;
+        }
+
+        .field-group label {
+            display: block;
+            color: #a0d4ff;
+            font-size: 12px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 7px;
+        }
+
+        .field-group input {
+            width: 100%;
+            padding: 11px 14px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(0, 207, 255, 0.3);
+            border-radius: 8px;
+            color: #ffffff;
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.25s, box-shadow 0.25s;
+            box-sizing: border-box;
+        }
+
+        .field-group input::placeholder {
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        .field-group input:focus {
+            border-color: #00cfff;
+            box-shadow: 0 0 0 3px rgba(0, 207, 255, 0.18);
+        }
+
+        /* Error message */
+        #login-error {
+            color: #ff6b6b;
+            font-size: 13px;
+            margin: -8px 0 14px;
+            min-height: 18px;
+            display: none;
+        }
+
+        /* Login button */
+        .login-btn {
+            width: 100%;
+            padding: 13px;
+            background: linear-gradient(135deg, #00cfff, #0080ff);
+            color: #fff;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            letter-spacing: 0.5px;
+            transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s;
+            box-shadow: 0 4px 20px rgba(0, 207, 255, 0.35);
+            margin-top: 4px;
+        }
+
+        .login-btn:hover {
+            opacity: 0.92;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 28px rgba(0, 207, 255, 0.5);
+        }
+
+        .login-btn:active {
+            transform: translateY(0);
+        }
+
+        .login-footer {
+            margin-top: 24px;
+            color: rgba(255, 255, 255, 0.35);
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-card">
+
+        <!-- Mic icon as brand mark -->
+        <svg class="login-brand-icon" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+            <rect x="22" y="4" width="20" height="32" rx="10" ry="10"/>
+            <path d="M12 30 Q12 50 32 50 Q52 50 52 30" fill="none" stroke-width="4" stroke-linecap="round"/>
+            <line x1="32" y1="50" x2="32" y2="60" stroke-width="4" stroke-linecap="round"/>
+            <line x1="22" y1="60" x2="42" y2="60" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+
+        <h2>Sign Language Translator</h2>
+        <p class="subtitle">Sign in to continue</p>
+
+        <form id="login-form" novalidate>
+            <div class="field-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" placeholder="Enter your username" autocomplete="username" />
+            </div>
+
+            <div class="field-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" placeholder="Enter your password" autocomplete="current-password" />
+            </div>
+
+            <p id="login-error">Incorrect username or password.</p>
+
+            <button type="submit" class="login-btn">Sign In</button>
+        </form>
+
+        <p class="login-footer">Demo credentials &nbsp;·&nbsp; user: <strong style="color:#a0d4ff">admin</strong> &nbsp;/&nbsp; pass: <strong style="color:#a0d4ff">1234</strong></p>
+    </div>
+
+    <script>
+        // Redirect if already logged in
+        if (sessionStorage.getItem('loggedIn') === 'true') {
+            window.location.href = 'index.html';
+        }
+
+        document.getElementById('login-form').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const user = document.getElementById('username').value.trim();
+            const pass = document.getElementById('password').value;
+            const err  = document.getElementById('login-error');
+
+            if (user === 'admin' && pass === '1234') {
+                sessionStorage.setItem('loggedIn', 'true');
+                window.location.href = 'index.html';
+            } else {
+                err.style.display = 'block';
+                document.getElementById('password').value = '';
+                document.getElementById('password').focus();
+            }
+        });
+    </script>
+</body>
+</html>

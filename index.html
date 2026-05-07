@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audio to Sign Language Translator</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        /* ── Top bar ── */
+        .topbar {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 28px;
+            background: rgba(30, 50, 120, 0.55);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(0, 207, 255, 0.15);
+        }
+
+        .topbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #fff;
+            font-size: 15px;
+            font-weight: 600;
+            letter-spacing: 0.4px;
+        }
+
+        .topbar-brand svg {
+            width: 26px;
+            height: 26px;
+            fill: #00cfff;
+            stroke: #00cfff;
+            filter: drop-shadow(0 0 6px #00cfff);
+        }
+
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(0, 207, 255, 0.3);
+            color: #a0d4ff;
+            font-size: 13px;
+            padding: 7px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+            letter-spacing: 0.4px;
+        }
+
+        .logout-btn:hover {
+            background: rgba(0, 207, 255, 0.15);
+            color: #fff;
+        }
+
+        /* ── Main container refresh ── */
+        .container {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.13);
+            border-radius: 20px;
+            padding: 36px 32px 32px;
+            text-align: center;
+            width: 90%;
+            max-width: 620px;
+            box-shadow: 0 8px 40px rgba(0,0,0,0.3), 0 0 60px rgba(0,207,255,0.06);
+            margin-top: 60px; /* clear topbar */
+        }
+
+        .container h1 {
+            color: #ffffff;
+            font-size: 22px;
+            font-weight: 700;
+            margin: 0 0 6px;
+            letter-spacing: 0.4px;
+        }
+
+        .container .tagline {
+            color: #a0d4ff;
+            font-size: 13px;
+            margin: 0 0 28px;
+            letter-spacing: 0.5px;
+        }
+
+        /* ── Buttons ── */
+        .btn-row {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        #start-btn {
+            background: linear-gradient(135deg, #00cfff, #0080ff);
+            color: #fff;
+            font-size: 15px;
+            font-weight: 600;
+            padding: 11px 28px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: 0 4px 18px rgba(0,207,255,0.35);
+            transition: opacity 0.2s, transform 0.15s;
+        }
+
+        #start-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+
+        #stop-btn {
+            background: rgba(255, 80, 80, 0.15);
+            color: #ff8080;
+            font-size: 15px;
+            font-weight: 600;
+            padding: 11px 28px;
+            border: 1px solid rgba(255, 80, 80, 0.35);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        #stop-btn:hover {
+            background: rgba(255, 80, 80, 0.28);
+            color: #fff;
+        }
+
+        /* ── Status & transcript ── */
+        #status {
+            color: #a0d4ff;
+            font-size: 13px;
+            letter-spacing: 0.5px;
+            margin: 0 0 10px;
+        }
+
+        #output-text {
+            color: #ffffff;
+            font-size: 18px;
+            min-height: 28px;
+            margin: 0 0 20px;
+            word-break: break-word;
+        }
+
+        /* ── Sign output area ── */
+        #sign-language-output {
+            margin-top: 4px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            min-height: 80px;
+        }
+
+        .sign-letter {
+            width: 70px;
+            height: 70px;
+            object-fit: cover;
+            border: 1px solid rgba(0, 207, 255, 0.35);
+            border-radius: 8px;
+            box-shadow: 0 0 8px rgba(0, 207, 255, 0.2);
+            transition: transform 0.15s;
+        }
+
+        .sign-letter:hover { transform: scale(1.08); }
+    </style>
+</head>
+<body>
+
+<!-- Top navigation bar -->
+<div class="topbar">
+    <div class="topbar-brand">
+        <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+            <rect x="22" y="4" width="20" height="32" rx="10" ry="10"/>
+            <path d="M12 30 Q12 50 32 50 Q52 50 52 30" fill="none" stroke-width="4" stroke-linecap="round"/>
+            <line x1="32" y1="50" x2="32" y2="60" stroke-width="4" stroke-linecap="round"/>
+            <line x1="22" y1="60" x2="42" y2="60" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+        Sign Language Translator
+    </div>
+    <button class="logout-btn" onclick="logout()">Sign Out</button>
+</div>
+
+<!-- Left side panel -->
+<div class="side-panel left-panel">
+    <div class="mic-icon">
+        <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+            <rect x="22" y="4" width="20" height="32" rx="10" ry="10"/>
+            <path d="M12 30 Q12 50 32 50 Q52 50 52 30" fill="none" stroke-width="4" stroke-linecap="round"/>
+            <line x1="32" y1="50" x2="32" y2="60" stroke-width="4" stroke-linecap="round"/>
+            <line x1="22" y1="60" x2="42" y2="60" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+    </div>
+    <div class="sound-waves">
+        <div class="wave-bar"></div>
+        <div class="wave-bar"></div>
+        <div class="wave-bar"></div>
+        <div class="wave-bar"></div>
+        <div class="wave-bar"></div>
+        <div class="wave-bar"></div>
+        <div class="wave-bar"></div>
+    </div>
+    <p class="panel-label">Audio Input</p>
+</div>
+
+<!-- Main card -->
+<div class="container">
+    <h1>Audio to Sign Language Translator</h1>
+    <p class="tagline">Speak clearly — your words become signs in real time</p>
+
+    <div class="btn-row">
+        <button id="start-btn">Start Listening</button>
+        <button id="stop-btn">Stop</button>
+    </div>
+
+    <p id="status">Click "Start Listening" to begin</p>
+    <p id="output-text"></p>
+
+    <div id="sign-language-output"></div>
+</div>
+
+<!-- Right side panel -->
+<div class="side-panel right-panel">
+    <div class="hand-icon">
+        <svg viewBox="0 0 64 80" xmlns="http://www.w3.org/2000/svg">
+            <rect x="14" y="36" width="36" height="28" rx="8" ry="8"/>
+            <rect x="6" y="38" width="12" height="18" rx="6" ry="6"/>
+            <rect x="16" y="14" width="10" height="26" rx="5" ry="5"/>
+            <rect x="27" y="10" width="10" height="28" rx="5" ry="5"/>
+            <rect x="38" y="14" width="10" height="26" rx="5" ry="5"/>
+            <rect x="48" y="22" width="8" height="20" rx="4" ry="4"/>
+        </svg>
+    </div>
+    <div class="sign-glow-rings">
+        <div class="glow-ring"></div>
+        <div class="glow-ring"></div>
+        <div class="glow-ring"></div>
+    </div>
+    <p class="panel-label">Sign Output</p>
+</div>
+
+<script>
+    // Auth guard
+    if (sessionStorage.getItem('loggedIn') !== 'true') {
+        window.location.href = 'login.html';
+    }
+
+    function logout() {
+        sessionStorage.removeItem('loggedIn');
+        window.location.href = 'login.html';
+    }
+</script>
+<script src="script.js"></script>
+</body>
+</html>

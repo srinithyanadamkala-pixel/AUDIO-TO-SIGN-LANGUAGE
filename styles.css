@@ -1,0 +1,181 @@
+body {
+    font-family: Arial, sans-serif;
+    background-color: #3f62c1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    overflow: hidden;
+    position: relative;
+}
+
+/* ── Background grid + wave lines ── */
+body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background-image:
+        /* horizontal grid lines */
+        repeating-linear-gradient(
+            0deg,
+            transparent,
+            transparent 49px,
+            rgba(255,255,255,0.07) 50px
+        ),
+        /* vertical grid lines */
+        repeating-linear-gradient(
+            90deg,
+            transparent,
+            transparent 49px,
+            rgba(255,255,255,0.07) 50px
+        );
+    background-size: 50px 50px;
+    animation: gridDrift 12s linear infinite;
+    pointer-events: none;
+}
+
+@keyframes gridDrift {
+    from { background-position: 0 0, 0 0; }
+    to   { background-position: 50px 50px, 50px 50px; }
+}
+
+/* ── Animated SVG wave overlay ── */
+body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 200' preserveAspectRatio='none'%3E%3Cpath fill='none' stroke='rgba(255,255,255,0.08)' stroke-width='2' d='M0,100 C240,20 480,180 720,100 C960,20 1200,180 1440,100'/%3E%3Cpath fill='none' stroke='rgba(255,255,255,0.05)' stroke-width='2' d='M0,140 C240,60 480,220 720,140 C960,60 1200,220 1440,140'/%3E%3Cpath fill='none' stroke='rgba(255,255,255,0.05)' stroke-width='2' d='M0,60 C240,-20 480,140 720,60 C960,-20 1200,140 1440,60'/%3E%3C/svg%3E") center / 100% 200px repeat-y;
+    animation: waveDrift 8s linear infinite;
+    pointer-events: none;
+}
+
+@keyframes waveDrift {
+    from { background-position: center 0; }
+    to   { background-position: center 200px; }
+}
+
+/* ensure container and panels sit above background layers */
+.container, .side-panel {
+    position: relative;
+    z-index: 1;
+}
+
+/* ── Side Panels ── */
+.side-panel {
+    position: fixed;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    z-index: 0;
+}
+
+.left-panel  { left: 120px; }
+.right-panel { right: 120px; }
+
+.panel-label {
+    color: #a0d4ff;
+    font-size: 13px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    text-shadow: 0 0 8px #00cfff, 0 0 16px #00cfff;
+    margin: 0;
+}
+
+/* ── Microphone SVG ── */
+.mic-icon svg {
+    width: 80px;
+    height: 80px;
+    fill: #00cfff;
+    stroke: #00cfff;
+    filter: drop-shadow(0 0 8px #00cfff) drop-shadow(0 0 20px #0080ff);
+    animation: micPulse 2s ease-in-out infinite;
+}
+
+@keyframes micPulse {
+    0%, 100% { filter: drop-shadow(0 0 8px #00cfff) drop-shadow(0 0 20px #0080ff); }
+    50%       { filter: drop-shadow(0 0 18px #00cfff) drop-shadow(0 0 40px #0080ff); }
+}
+
+/* ── Sound Wave Bars ── */
+.sound-waves {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    height: 60px;
+}
+
+.wave-bar {
+    width: 6px;
+    border-radius: 3px;
+    background: #00cfff;
+    box-shadow: 0 0 8px #00cfff, 0 0 18px #0080ff;
+    animation: waveAnim 1.2s ease-in-out infinite;
+}
+
+.wave-bar:nth-child(1) { height: 20px; animation-delay: 0s; }
+.wave-bar:nth-child(2) { height: 40px; animation-delay: 0.15s; }
+.wave-bar:nth-child(3) { height: 55px; animation-delay: 0.3s; }
+.wave-bar:nth-child(4) { height: 60px; animation-delay: 0.45s; }
+.wave-bar:nth-child(5) { height: 55px; animation-delay: 0.6s; }
+.wave-bar:nth-child(6) { height: 40px; animation-delay: 0.75s; }
+.wave-bar:nth-child(7) { height: 20px; animation-delay: 0.9s; }
+
+@keyframes waveAnim {
+    0%, 100% { transform: scaleY(0.4); opacity: 0.6; }
+    50%       { transform: scaleY(1);   opacity: 1; }
+}
+
+/* ── Hand Gesture SVG ── */
+.hand-icon svg {
+    width: 80px;
+    height: 100px;
+    fill: #bf00ff;
+    filter: drop-shadow(0 0 8px #bf00ff) drop-shadow(0 0 20px #7700cc);
+    animation: handPulse 2.4s ease-in-out infinite;
+}
+
+@keyframes handPulse {
+    0%, 100% { filter: drop-shadow(0 0 8px #bf00ff) drop-shadow(0 0 20px #7700cc); }
+    50%       { filter: drop-shadow(0 0 20px #df44ff) drop-shadow(0 0 45px #bf00ff); }
+}
+
+/* ── Glow Rings ── */
+.sign-glow-rings {
+    position: relative;
+    width: 70px;
+    height: 70px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.glow-ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 2px solid #bf00ff;
+    box-shadow: 0 0 10px #bf00ff, 0 0 22px #7700cc;
+    animation: ringExpand 2s ease-out infinite;
+}
+
+.glow-ring:nth-child(1) { width: 30px; height: 30px; animation-delay: 0s; }
+.glow-ring:nth-child(2) { width: 50px; height: 50px; animation-delay: 0.6s; }
+.glow-ring:nth-child(3) { width: 70px; height: 70px; animation-delay: 1.2s; }
+
+@keyframes ringExpand {
+    0%   { opacity: 1;   transform: scale(0.6); }
+    100% { opacity: 0;   transform: scale(1.3); }
+}
+
+/* Container, buttons, and sign output are styled inline in index.html
+   to keep page-specific overrides co-located. Base resets only here. */
+
+button {
+    font-family: inherit;
+    cursor: pointer;
+}
